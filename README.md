@@ -1,36 +1,180 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Passcode_Elearning_BE_1
 
-## Getting Started
+A robust backend API for Passcode Academy e-learning platform built with Next.js, Prisma ORM, and Clerk authentication.
 
-First, run the development server:
+## 🚀 Features
 
+- **Course Management**: Full CRUD operations for courses and lessons
+- **User Authentication**: Secure authentication with Clerk
+- **Blog System**: Complete blog post management with comments
+- **Progress Tracking**: User enrollment and lesson progress tracking
+- **Admin Controls**: Role-based access control for administrators
+- **Database**: PostgreSQL with Prisma ORM for type-safe queries
+
+## 🛠️ Tech Stack
+
+- **Framework**: Next.js 15 with App Router
+- **Database**: PostgreSQL via Prisma Data Platform
+- **ORM**: Prisma with TypeScript
+- **Authentication**: Clerk
+- **API**: RESTful API with Next.js API Routes
+- **Language**: TypeScript
+
+## 📚 API Endpoints
+
+### Courses
+- `GET /api/courses` - Get all courses
+- `GET /api/courses/[id]` - Get specific course
+- `POST /api/courses` - Create course (Admin)
+- `PUT /api/courses/[id]` - Update course (Admin)
+- `DELETE /api/courses/[id]` - Delete course (Admin)
+
+### Blog Posts
+- `GET /api/blog/posts` - Get all blog posts
+- `GET /api/blog/posts/[id]` - Get specific blog post
+- `POST /api/blog/posts` - Create blog post (Authenticated)
+- `PUT /api/blog/posts/[id]` - Update blog post (Author/Admin)
+- `DELETE /api/blog/posts/[id]` - Delete blog post (Author/Admin)
+
+### User Management
+- `GET /api/user/enroll` - Get user enrollments
+- `POST /api/user/enroll` - Enroll in course
+- `GET /api/user/progress` - Get user progress
+- `POST /api/user/progress` - Update lesson progress
+
+## 🗄️ Database Schema
+
+### Core Models
+- **User**: Authentication and role management
+- **Course**: Course information and metadata
+- **Lesson**: Individual lessons within courses
+- **Enrollment**: User course enrollments
+- **LessonProgress**: User learning progress tracking
+- **BlogPost**: Blog content management
+- **Comment**: Blog post comments
+
+## 🔐 Authentication & Authorization
+
+- **Public Routes**: Course listing, blog posts, home page
+- **Protected Routes**: User-specific data, admin functions
+- **Role-based Access**: Student and Admin roles
+- **JWT Tokens**: Secure authentication with Clerk
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Node.js 18+
+- PostgreSQL database
+- Clerk account
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/yourusername/Passcode_Elearning_BE_1.git
+   cd Passcode_Elearning_BE_1
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Environment Setup**
+   Create `.env` file:
+   ```env
+   DATABASE_URL="postgresql://username:password@host:port/database"
+   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_your_key
+   CLERK_SECRET_KEY=sk_test_your_key
+   ```
+
+4. **Database Setup**
+   ```bash
+   npm run db:push
+   npm run db:generate
+   npm run db:seed
+   ```
+
+5. **Start Development Server**
+   ```bash
+   npm run dev
+   ```
+
+## 📝 Available Scripts
+
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run start` - Start production server
+- `npm run lint` - Run ESLint
+- `npm run db:push` - Push schema to database
+- `npm run db:generate` - Generate Prisma client
+- `npm run db:seed` - Seed database with sample data
+
+## 🧪 Testing
+
+Test API endpoints using:
+- **Thunder Client** (VS Code extension)
+- **Postman**
+- **curl** commands
+
+Example:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+curl http://localhost:3000/api/courses
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 🚀 Deployment
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Vercel (Recommended)
+1. Connect GitHub repository to Vercel
+2. Add environment variables in Vercel dashboard
+3. Deploy automatically on push
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Other Platforms
+- **Railway**: Easy deployment with database
+- **Netlify**: Static site hosting
+- **AWS**: Full cloud infrastructure
 
-## Learn More
+## 📊 Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+├── app/
+│   ├── api/                 # API routes
+│   │   ├── courses/         # Course endpoints
+│   │   ├── blog/           # Blog endpoints
+│   │   └── user/           # User management
+│   └── layout.tsx          # Root layout
+├── lib/
+│   ├── prisma.ts           # Database client
+│   └── auth.ts             # Authentication utilities
+├── prisma/
+│   ├── schema.prisma       # Database schema
+│   └── seed.ts             # Database seeding
+├── middleware.ts           # Clerk middleware
+└── package.json
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🤝 Contributing
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
-## Deploy on Vercel
+## 📄 License
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🆘 Support
+
+For support, email support@passcodeacademy.com or create an issue in this repository.
+
+## 🔗 Links
+
+- **Frontend Repository**: [Passcode_Elearning_FE](https://github.com/yourusername/Passcode_Elearning_FE)
+- **Live Demo**: [https://passcode-academy.vercel.app](https://passcode-academy.vercel.app)
+- **Documentation**: [https://docs.passcodeacademy.com](https://docs.passcodeacademy.com)
+
+---
+
+Built with ❤️ by Passcode Academy Team

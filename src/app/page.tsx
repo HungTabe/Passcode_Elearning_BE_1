@@ -1,103 +1,145 @@
-import Image from "next/image";
+type Endpoint = {
+  method: string;
+  path: string;
+  description: string;
+  auth?: "public" | "auth" | "admin";
+  params?: Array<{ name: string; in: "query" | "path" | "body"; required?: boolean; type?: string; description?: string }>;
+  sampleRequest?: unknown;
+  sampleResponse?: unknown;
+};
+
+const endpoints: Endpoint[] = [
+  {
+    method: "GET",
+    path: "/api/courses",
+    description: "Get all active courses with lessons and enrollment counts",
+    auth: "public",
+    sampleResponse: [
+      {
+        id: "course_id",
+        code: "PRN212",
+        name: "ASP.NET WPF",
+        lessons: [{ id: "lesson_id", title: "Intro WPF", order: 1 }],
+        _count: { enrollments: 5 }
+      }
+    ]
+  },
+  {
+    method: "GET",
+    path: "/api/courses/{id}",
+    description: "Get a course by id with lessons and enrollments",
+    auth: "public",
+    params: [{ name: "id", in: "path", required: true, type: "string" }]
+  },
+  {
+    method: "POST",
+    path: "/api/courses",
+    description: "Create a new course",
+    auth: "admin",
+    sampleRequest: { code: "PRN999", name: "New Course", description: "...", duration: 60, videoUrl: "https://..." }
+  },
+  {
+    method: "PUT",
+    path: "/api/courses/{id}",
+    description: "Update a course",
+    auth: "admin",
+    params: [{ name: "id", in: "path", required: true, type: "string" }]
+  },
+  { method: "DELETE", path: "/api/courses/{id}", description: "Delete a course", auth: "admin" },
+  {
+    method: "GET",
+    path: "/api/blog/posts",
+    description: "List published blog posts with pagination and filters",
+    auth: "public",
+    params: [
+      { name: "category", in: "query", type: "string" },
+      { name: "tag", in: "query", type: "string" },
+      { name: "page", in: "query", type: "number" },
+      { name: "limit", in: "query", type: "number" }
+    ]
+  },
+  { method: "GET", path: "/api/blog/posts/{id}", description: "Get blog post by id", auth: "public" },
+  { method: "POST", path: "/api/blog/posts", description: "Create blog post", auth: "auth" },
+  { method: "PUT", path: "/api/blog/posts/{id}", description: "Update blog post (Author/Admin)", auth: "auth" },
+  { method: "DELETE", path: "/api/blog/posts/{id}", description: "Delete blog post (Author/Admin)", auth: "auth" },
+  { method: "GET", path: "/api/user/enroll", description: "List user enrollments", auth: "auth" },
+  { method: "POST", path: "/api/user/enroll", description: "Enroll current user in a course", auth: "auth", sampleRequest: { courseId: "course_id" } },
+  { method: "GET", path: "/api/user/progress", description: "Get user lesson progress", auth: "auth" },
+  { method: "POST", path: "/api/user/progress", description: "Upsert lesson progress", auth: "auth", sampleRequest: { lessonId: "lesson_id", completed: true } }
+];
+
+function Badge({ children, intent }: { children: React.ReactNode; intent: "GET" | "POST" | "PUT" | "DELETE" }) {
+  const color = {
+    GET: "bg-emerald-600",
+    POST: "bg-sky-600",
+    PUT: "bg-amber-600",
+    DELETE: "bg-rose-600"
+  }[intent];
+  return <span className={`text-xs px-2 py-1 rounded text-white ${color}`}>{children}</span>;
+}
+
+function AuthTag({ level }: { level?: Endpoint["auth"] }) {
+  if (!level) return null;
+  const label = level === "public" ? "Public" : level === "auth" ? "Auth" : "Admin";
+  const color = level === "public" ? "bg-gray-200 text-gray-700" : level === "auth" ? "bg-indigo-600 text-white" : "bg-black text-white";
+  return <span className={`text-[10px] px-2 py-0.5 rounded ${color}`}>{label}</span>;
+}
 
 export default function Home() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div className="min-h-screen bg-white text-gray-900">
+      <div className="max-w-5xl mx-auto px-6 py-10">
+        <h1 className="text-3xl font-bold mb-2">Passcode Academy API</h1>
+        <p className="text-gray-600 mb-8">Swagger-like documentation for the e-learning backend APIs</p>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+        <div className="space-y-4">
+          {endpoints.map((ep, idx) => (
+            <div key={idx} className="border border-gray-200 rounded-lg p-4">
+              <div className="flex items-center gap-3 mb-2">
+                <Badge intent={ep.method as "GET" | "POST" | "PUT" | "DELETE"}>{ep.method}</Badge>
+                <code className="text-sm bg-gray-100 px-2 py-1 rounded">{ep.path}</code>
+                <AuthTag level={ep.auth} />
+              </div>
+              <p className="text-sm text-gray-700 mb-3">{ep.description}</p>
+              {ep.params && ep.params.length > 0 && (
+                <div className="mb-3">
+                  <div className="text-xs font-semibold text-gray-500 mb-1">Parameters</div>
+                  <ul className="text-sm list-disc pl-5">
+                    {ep.params.map((p, i) => (
+                      <li key={i}>
+                        <span className="font-mono">{p.name}</span> in <span className="font-mono">{p.in}</span>
+                        {p.required ? <span className="text-rose-600"> (required)</span> : null}
+                        {p.type ? <span> – {p.type}</span> : null}
+                        {p.description ? <span>: {p.description}</span> : null}
+          </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {(ep.sampleRequest !== undefined || ep.sampleResponse !== undefined) && (
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {ep.sampleRequest !== undefined && (
+                    <div>
+                      <div className="text-xs font-semibold text-gray-500 mb-1">Sample Request</div>
+                      <pre className="bg-gray-50 border border-gray-200 rounded p-2 text-xs overflow-auto">{JSON.stringify(ep.sampleRequest, null, 2)}</pre>
+                    </div>
+                  )}
+                  {ep.sampleResponse !== undefined && (
+                    <div>
+                      <div className="text-xs font-semibold text-gray-500 mb-1">Sample Response</div>
+                      <pre className="bg-gray-50 border border-gray-200 rounded p-2 text-xs overflow-auto">{JSON.stringify(ep.sampleResponse, null, 2)}</pre>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+
+        <div className="mt-10 text-xs text-gray-500">
+          Note: Protected routes require authentication via Clerk. Admin-only routes require the user role to be <code className="px-1 bg-gray-100 rounded">ADMIN</code>.
+        </div>
+      </div>
     </div>
   );
 }
